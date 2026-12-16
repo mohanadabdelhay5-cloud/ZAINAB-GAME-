@@ -676,8 +676,8 @@ $('#play').onclick=()=>{audioInit();const d=CHARS[viewIdx];
 let cheerCD=0,lastCheer='';
 const curChar=()=>CHARS.find(c=>c.id===sel)||CHARS[0];
 const nick=()=>curChar().id==='nona'?'شعبوله':curChar().name;
-function cheerList(){const c=curChar();if(c.id==='nona')return['يلا يا زينب!','عاش يا شعبوله!','شعبوله على نار!','زينب مفيش زيها!','كمّلي يا بطلة!','إيه الحلاوة دي يا زينب!','محدش يقدر يوقف شعبوله!','جامدة يا زينب!','شعبوله في حتة تانية!'];
-  return['يلا يا '+c.name+'!','عاش يا '+c.name+'!','إيه الحلاوة دي!','محدش يقدر يوقفك!','كمّل يا بطل!',c.name+' على نار!']}
+function cheerList(){const c=curChar();if(c.id==='nona')return['يلا يا زينب!','عاش يا شعبوله!','محدش يقدر يوقف شعبوله!','شعبوله سابقة القطر!','تركيز يا زينب!','سكور عالي يا شعبوله!','شعبوله في حتة تانية!','عاش يا زينب، كمّلي!'];
+  return['يلا يا '+c.name+'!','عاش يا '+c.name+'!','محدش يقدر يوقفك!','تركيز يا '+c.name+'!',c.name+' سابق القطر!']}
 const CHC=[['#fff','#ff3d7f'],['#fff','#7a3cff'],['#ffe066','#e0205a'],['#fff','#0fae95'],['#fff','#ff7a1a']];
 function cheer(force,txt){if(state!=='play'&&state!=='intro')return;if(cheerCD>0&&!force)return;cheerCD=4;let t=txt;if(!t){const L=cheerList();do{t=pick(L)}while(t===lastCheer&&L.length>1);lastCheer=t}
   const el=$('#cheer'),[c1,c2]=pick(CHC);el.textContent=t;el.style.color=c1;el.style.textShadow=`0 4px 0 ${c2},0 8px 0 #2a1460,0 16px 30px rgba(0,0,0,.4)`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
@@ -707,7 +707,7 @@ function die(why){if(state!=='play')return;state='dying';dieT=0;shake=0.75;death
   burst(FX,34,P.x,P.y+1.4,dist-0.4,{j:0.4,s0:2,s1:6,v0:1,v1:7,l0:0.5,l1:1.1,z0:0.15,z1:0.34,cols:[col3(0xffffff),col3(0xffd23f),col3(0xff6b9a)],gr:9,dr:0.3});
   burst(DU,20,P.x,P.y+0.5,dist,{j:0.5,s0:1,s1:3.5,v0:0.5,v1:2.5,l0:0.6,l1:1.1,z0:0.4,z1:0.8,c:DUST,a:0.6,gr:1,dr:0.2,grow:2.4})}
 function showOver(){state='over';commit();const s=Math.floor(score),rec=s>best;if(rec){best=s;ST.set('rails2_best',best)}
-  $('#why').textContent=deathWhy;$('#cons').textContent=pick(curChar().id==='nona'?['معلش يا شعبوله، الجولة الجاية بتاعتك','زينب مبتستسلمش! يلا تاني','كانت جولة جامدة يا زينب','شعبوله هتكسر الرقم المرة الجاية']:['معلش يا '+curChar().name+'، يلا تاني','كانت جولة حلوة!']);$('#rec').classList.toggle('on',rec);countUp($('#oScore'),s);countUp($('#oCoins'),runCoins);
+  $('#why').textContent=deathWhy;$('#cons').textContent=pick(curChar().id==='nona'?['معلش يا شعبوله، الجولة الجاية بتاعتك','زينب مبتستسلمش! يلا تاني','كانت جولة حلوة يا زينب','شعبوله هتكسر الرقم المرة الجاية']:['معلش يا '+curChar().name+'، يلا تاني','كانت جولة حلوة!']);$('#rec').classList.toggle('on',rec);countUp($('#oScore'),s);countUp($('#oCoins'),runCoins);
   $('#revive').classList.toggle('on',!revived&&bank>=100);showOv('over');$('#hud').classList.remove('on');if(rec){confetti();sfx('record')}}
 function hit(o,side){
   if(ghost>0)return;
