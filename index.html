@@ -392,7 +392,7 @@ function burst(sys,n,x,y,s,o){for(let i=0;i<n;i++){const a=R()*6.283,sp=rnd(o.s0
 /* ================= audio ================= */
 const AU={};let musStep=0,musNext=0;
 function audioInit(){if(AU.c){if(AU.c.state==='suspended')AU.c.resume().catch(()=>{});return}
-  try{const c=new(window.AudioContext||window.webkitAudioContext)();AU.c=c;
+  try{const c=new(window.AudioContext||window.webkitAudioContext)();AU.c=c;try{if(c.state!=='running')c.resume().catch(()=>{})}catch(e){}
     const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(c.destination);
     AU.m=c.createGain();AU.m.gain.value=0.85;AU.m.connect(comp);
     AU.mus=c.createGain();AU.mus.gain.value=musicOn?0.42:0;AU.mus.connect(AU.m);
@@ -660,7 +660,18 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const ev=e.get
 cv.addEventListener('pointerup',e=>{if(e.pointerId===pid)swipeCheck(e.clientX,e.clientY);swiping=false});
 addEventListener('pointercancel',()=>swiping=false);
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
-addEventListener('touchend',()=>{if(AU.c&&AU.c.state!=='running')AU.c.resume().catch(()=>{})},{passive:true});
+let silentEl=null;
+function silentURL(){const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlockAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+  audioInit();const c=AU.c;if(!c)return;
+  try{if(c.state!=='running')c.resume().catch(()=>{})}catch(e){}
+  if(!AU.kick){try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);AU.kick=1}catch(e){}}
+  try{if(!silentEl){silentEl=new Audio(silentURL());silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.setAttribute('webkit-playsinline','');silentEl.volume=0.02}
+    if(silentEl.paused){const pr=silentEl.play();pr&&pr.catch&&pr.catch(()=>{})}}catch(e){}}
+['touchstart','touchend','pointerdown','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU.c&&AU.c.state!=='running')try{AU.c.resume().catch(()=>{})}catch(e){}});
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{const k={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'U',w:'U',W:'U',' ':'U',ArrowDown:'D',s:'D',S:'D'}[e.key];
   if(k&&(state==='play')){e.preventDefault();act(k)}
